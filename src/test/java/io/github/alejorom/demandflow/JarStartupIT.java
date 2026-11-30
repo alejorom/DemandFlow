@@ -27,18 +27,21 @@ class JarStartupIT {
                 try {
                     ready(process, output, httpPort, secrets);
                     try (var admin = connect(databasePort, "postgres", secrets.admin)) {
-                        String current = scalar(admin, "select version || ':' || checksum || ':' || installed_rank "
-                                + "|| ':' || installed_on from infra.flyway_schema_history where version='1' and success");
+                        String current = MigrationEvolutionIT.history(admin);
                         if (history == null) history = current;
                         else assertThat(current).isEqualTo(history);
                         assertThat(scalar(admin, "select count(*) from pg_tables where schemaname in ('infra','demandflow')"))
-                                .isEqualTo("1");
+                                .isEqualTo("5");
+                        assertThat(scalar(admin, "select string_agg(version,',' order by installed_rank) from infra.flyway_schema_history where success"))
+                                .isEqualTo("1,2,3");
+                        assertThat(scalar(admin, "select count(*) from demandflow.requirement_type")).isEqualTo("2");
                     }
                     String log = java.nio.file.Files.readString(output);
                     assertThat(log.indexOf("Initialized JPA EntityManagerFactory"))
                             .isGreaterThanOrEqualTo(0).isLessThan(log.indexOf("Started DemandFlowApplication"));
                     assertThat(log).doesNotContain("jdbc:postgresql:");
                     assertLoopbackListener(process, httpPort);
+                    assertCatalogRoutes(httpPort, 200);
                 } finally {
                     stopped(process);
                 }
@@ -59,20 +62,28 @@ class JarStartupIT {
                     ready(process, output, httpPort, secrets);
                     assertLoopbackListener(process, httpPort);
                     try (var admin = connect(databasePort, "postgres", secrets.admin)) {
-                        assertThat(scalar(admin, "select version || ':' || checksum || ':' || installed_rank "
-                                + "|| ':' || installed_on from infra.flyway_schema_history where version='1' and success"))
-                                .isEqualTo(history);
+                        assertThat(MigrationEvolutionIT.history(admin)).isEqualTo(history);
                         assertThat(scalar(admin, "select count(*) from pg_stat_activity "
                                 + "where usename in ('demandflow_app','demandflow_migrator')"))
                                 .isEqualTo("0");
                     }
                     assertThat(java.nio.file.Files.readString(output))
                             .doesNotContain("Initialized JPA EntityManagerFactory", "jdbc:postgresql:");
+                    assertCatalogRoutes(httpPort, 404);
                 } finally {
                     stopped(process);
                 }
             }
             secrets.assertNotLeaked(postgres.getLogs());
+        }
+    }
+
+    private void assertCatalogRoutes(int port, int expectedStatus) throws Exception {
+        var client = java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(1)).build();
+        for (String path : new String[]{"/tariffs/periods", "/tariffs/rates"}) {
+            var response = client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + path))
+                            .timeout(java.time.Duration.ofSeconds(3)).GET().build(), java.net.http.HttpResponse.BodyHandlers.discarding());
+            assertThat(response.statusCode()).isEqualTo(expectedStatus);
         }
     }
 

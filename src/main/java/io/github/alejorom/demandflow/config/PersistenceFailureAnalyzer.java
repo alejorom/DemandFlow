@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import org.flywaydb.core.api.FlywayException;
 import org.flywaydb.core.api.exception.FlywayValidateException;
 import org.hibernate.HibernateException;
+import org.hibernate.tool.schema.spi.SchemaManagementException;
 import org.springframework.boot.diagnostics.AbstractFailureAnalyzer;
 import org.springframework.boot.diagnostics.FailureAnalysis;
 import org.springframework.boot.context.config.ConfigDataLocationNotFoundException;
@@ -20,6 +21,10 @@ public final class PersistenceFailureAnalyzer extends AbstractFailureAnalyzer<Th
                     || current instanceof ConfigDataLocationNotFoundException
                     || current instanceof ConfigDataResourceNotFoundException) {
                 category = "configuration incomplete";
+                break;
+            }
+            if (current instanceof SchemaManagementException) {
+                category = "schema validation failed";
                 break;
             }
             // Hibernate can discard the JDBC cause when metadata discovery fails.
