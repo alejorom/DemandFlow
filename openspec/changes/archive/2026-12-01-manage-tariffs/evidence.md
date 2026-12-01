@@ -1419,3 +1419,29 @@ Operación posterior: la guía amplía las instrucciones de identificación de d
 Validaciones de cierre: openspec status --change manage-tariffs confirma spec-driven y 4/4 artefactos; openspec validate manage-tariffs --strict satisfactorio. El primer git diff --check detectó únicamente una línea en blanco sobrante al EOF de esta nueva sección; se eliminó y la comprobación posterior pasó, sin cambiar contenido histórico ni código. Revisión explícita de los tres documentos: sin espacios finales, marcadores de conflicto o falta de salto final. Ningún archivo nuevo a versionar; los únicos 11 sin seguimiento son los históricos after-csp/, idénticos por hash y excluidos. El contenido de evidence.md publicado en HEAD permanece intacto línea por línea como prefijo del registro acumulativo. Bootstrap CSS y LICENSE conservan D85327D99C7A3EE1F9B5D0500D1370ACEA3AD2DB39C163C2F51F232BAEDBDEDE / 4620C84AD5CE8602FF65640ED6B7C8B78EBB9E036584F0EBC1CCC88206A4BB51. Los avisos LF/CRLF de Git no son errores de diff.
 
 Con las aceptaciones de 10.1 y 10.2 contrastadas se marcan únicamente sus dos casillas: 33/33 tareas, sujetas a revisión humana final ADR-008. Punto de recuperación: feature/manage-tariffs, HEAD ff75b090c9d3a484bf5c34e742c10e402b047aa3; sin commits nuevos ni staging. Cambios locales autorizados solo en docs/engineering/local-persistence-guide.md, openspec/changes/manage-tariffs/evidence.md y tasks.md; after-csp/ conservado sin seguimiento, target ignorado. Los resultados completos de package/verify, matriz 71/23 y recursos Docker iniciales/finales están referenciados arriba. No se realizaron commit, push, merge, sync, archive ni migraciones/operaciones permanentes. Se detiene para aprobación humana; completar tareas no autoriza despliegue permanente ni cierre Git.
+
+## Cierre técnico aprobado y archivado autorizado — 2026-12-01
+
+Conforme a ADR-008, el usuario aprueba la verificación integral y el cierre técnico de manage-tariffs, la enmienda documental de T6 y la sincronización de las especificaciones. Autoriza el archivado completo y, condicionado a su integridad y validaciones satisfactorias, commit y push en feature/manage-tariffs. No autoriza modificaciones productivas ni operaciones sobre la BD permanente.
+
+Comprobación previa: esquema spec-driven, cuatro artefactos completos y 33/33 tareas. Las especificaciones canónicas coinciden íntegramente con los 23 requisitos y 71 escenarios de los cuatro deltas aprobados; no se repite la sincronización. Se conservan los requisitos ajenos, application-startup, propósito y referencias históricas de local-persistence. La enmienda de T6 y las especificaciones sincronizadas son los únicos cambios documentales previos pendientes de consolidación.
+
+Inventario previo de evidencia histórica: ubicación original `openspec/changes/manage-tariffs/evidence/8.3/after-csp/`; ubicación de destino autorizada `openspec/changes/archive/2026-12-01-manage-tariffs/evidence/8.3/after-csp/`. El traslado incluye físicamente este directorio, sin editar ni eliminar su contenido. Sus 11 archivos permanecen sin seguimiento y se excluyen expresamente del staging y del commit, sin añadir reglas a .gitignore. Este inventario no convierte la ejecución histórica incompleta en evidencia positiva; se conserva la evidencia válida after-csp-verified.
+
+| Archivo en after-csp/ | SHA-256 previo al traslado |
+|---|---|
+| `01-periods-desktop.png` | `82AE08C9DB6179A944DE5537FF85DEACCEF85FABF41384021786682A85D3BA7F` |
+| `02-periods-mobile.png` | `C5DAF6A2F2DA34C38B3E774AA79CFBA3F7B564FB3A4B3912575CC57246BC775E` |
+| `03-period-form-desktop.png` | `092C49C06DA48570FEB8B534FB49399F51AA17B74862210BD90AD6EB2BE70E72` |
+| `04-period-errors-mobile.png` | `9CF366DA02390582726D0A26AEAC09FC30CD6241B62231665BCA01FBC0545853` |
+| `05-period-detail-desktop.png` | `C7219F559E9657820241F3B5C203021060BBA3B84A269E28AC76AD985766DCFC` |
+| `06-period-label-mobile.png` | `0EF7349A867BFDB94B12E26A4C2737156BF0F44DEC633BCCC65375EF4FF37459` |
+| `07-rates-desktop.png` | `99D7E7C80856925685E4CCB2425CB7F6659F7E9853B7ED53A429D99B4F92B57E` |
+| `08-rates-mobile.png` | `7D6B6C6568E8C06F7A0629091D175FC38B799AC3B7E21B0C7F1B403F5CA7241C` |
+| `09-rate-form-desktop.png` | `842705CACA8EDE735309C372B702AB6098DF4AD8B95CADA920D37C45E3BEE85C` |
+| `browser-report.json` | `D5B150B5F3BE2C0E329BD20CF8DF380A13D53499010C08D1E7F9DFCC680A2DAD` |
+| `runtime.json` | `2676DCDED1DE42893A8D755D39A73E4EF2A3D574213BD5C6D07008BAA73F0881` |
+
+Antes del commit se contrastarán todos los archivos del cambio trasladado, los 11 hashes anteriores, la ausencia de after-csp/ en el índice y los hashes de las especificaciones canónicas consolidadas. Si existe pérdida o divergencia se detendrá el cierre. Las referencias históricas originales de las evidencias se conservan íntegramente; su nueva raíz física es el directorio archivado indicado.
+
+Resultado posterior al traslado: 52/52 archivos conservados con SHA-256 idénticos al inventario inmediatamente anterior al movimiento, incluidos los 11 de after-csp/. Los seis archivos canónicos (incluida .gitkeep) mantienen sus hashes de la sincronización aprobada. openspec list devuelve cero cambios activos; openspec validate --all --strict acredita 5/5 especificaciones y git diff --check pasa. Este párrafo se añade acumulativamente después de comprobar el traslado; no modifica las evidencias históricas ni el contenido de after-csp/.
