@@ -1184,3 +1184,238 @@ Limpieza final verificada después de todos los comandos/diagnósticos: contened
 Aceptación T8/T9 y LP4.S1/S3: dos recorridos independientes completos satisfactorios y prerrequisito ausente acreditado como salida fallida efectiva, con todos los recursos propios eliminados. Solo ahora se marca 9.3; 9.1/9.2 se conservan, progreso 31/33. La guía operativa se amplía con los comandos y límites vigentes. Punto de recuperación: feature/manage-tariffs, HEAD/origin 55b541245f6fca43457c4b3957601002d7d0257d, cambios locales de grupo 9, sin staging. Grupo 10 no iniciado ni marcado. Se preservan todos los intentos fallidos anteriores y las observaciones de seguridad; no se declaran CVE resueltos ni se aprueban otros digests/arquitecturas. Revisión humana requerida antes de continuar o cerrar Git; sin commit, push, merge, sync ni archive.
 
 Validaciones finales de esta continuación: openspec status confirma spec-driven y 4/4 artefactos de planificación; instructions apply confirma 31/33, 9.3 true y 10.1/10.2 false. openspec validate manage-tariffs --strict válido y git diff --check sin errores (solo avisos LF/CRLF de documentación). Revisión explícita de SchemaValidationIT sin seguimiento: sin espacios finales, marcadores de conflicto ni falta de salto final. V1 conserva E67492D16CFB2E92CD85CF3A2DEB76417DB1833B1002071D349B13427F8D3D61; V2 4BA8864DA9AACAC7F9F331E5C23461FE355AF15DD0B0466B525C7E25D19D090B; V3 97618275A8A7A59EB9D1FA455F92AEFCEA2FE85694FC2F33BCD7344848DDA424. Comparaciones de archivos protegidos/archivados satisfactorias; índice vacío y target sin archivos versionados. Git status -sb sigue en feature/manage-tariffs sincronizada con su tracking, nueve archivos modificados del grupo 9 más SchemaValidationIT nuevo y after-csp/ histórico sin seguimiento, conservando el trabajo previo. Esta continuación solo modifica ComposePersistenceIT, casilla 9.3, guía y evidencia acumulativa. Detención para revisión humana conforme a ADR-008.
+
+## Grupo 10 — Verificación integrada autorizada — 2026-11-30
+
+ADR-008: autorización expresa del usuario exclusivamente para 10.1 y 10.2, en ese orden, con diagnóstico autónomo de incidencias técnicas dentro del alcance aprobado. Se conserva la evidencia histórica anterior, incluidos intentos fallidos, limitaciones y observaciones de seguridad; este registro acumulativo no los convierte retroactivamente en ejecuciones satisfactorias.
+
+Estado inicial: git fetch origin satisfactorio; rama feature/manage-tariffs, HEAD y origin/feature/manage-tariffs coinciden en ff75b090c9d3a484bf5c34e742c10e402b047aa3 (grupo 9 publicado). Sin cambios bajo seguimiento ni staging; únicamente after-csp/ histórico sin seguimiento, preservado por hashes. OpenSpec local spec-driven, ready, 31/33, cuatro artefactos completos; 10.1 y 10.2 pendientes en líneas 91/92 de tasks.md. Revisados proposal, cuatro specs, design, tasks, evidencia acumulada, canónicas, fuentes HU/RN/RF, arquitectura y estándares. Sin operationGuidance adicional; el contexto se aplica con las precisiones y autorizaciones posteriores aprobadas, sin copiarlo a los artefactos.
+
+Java Temurin 21.0.13; Docker Desktop 29.10.1, linux/x86_64. La primera consulta Docker dentro del sandbox fue denegada por permisos de config/pipe; la consulta autorizada fuera del sandbox respondió correctamente, sin reiniciar servicios. Baselines ignorados: target/manage-tariffs-group10-docker-baseline.json (IDs de recursos) y target/manage-tariffs-group10-protected-baseline.json (V1–V3, canónicas, ADR, Compose, Maven/wrappers y after-csp/). No se accede al almacenamiento permanente ni a sus secretos.
+
+### 10.1 — Construcción sin infraestructura y verificación integrada
+
+Primer comando real: `mvnw.cmd -B package`, sin perfil Maven persistence-it ni perfil Spring persistence, sin preparar ni utilizar PostgreSQL. BUILD SUCCESS, exit 0, 1 min 14 s; Surefire 233 pruebas, cero fallos, errores u omitidas, 14 clases; JAR ejecutable generado. Log: target/manage-tariffs-group10-package.log; copia separada de los XML Surefire en target/manage-tariffs-group10-package-reports/. Que Docker esté instalado/disponible no activa infraestructura: package no ejecuta Failsafe y sus pruebas no crean contenedores ni conexiones de persistencia.
+
+Segundo comando solicitado: `mvnw.cmd -B -Ppersistence-it verify`, sin filtros de clases ni exclusiones. En ejecución en este punto; no se marca aún 10.1 ni 10.2. Log: target/manage-tariffs-group10-verify.log. Se reutiliza intacto el soporte JDBC/TempDir y el ciclo de vida de clase/UUID de ComposePersistenceIT acreditado en 9.3. Solo PostgreSQL temporal postgres:17.12-trixie, cuentas/secretos sintéticos y proyectos propios; digest y arquitectura sujetos a las aserciones estrictas ya aprobadas. No hay autorización de despliegue permanente ni de operaciones Git de publicación.
+
+#### Resultado final de la ejecución integrada de 10.1
+
+`mvnw.cmd -B -Ppersistence-it verify`: BUILD SUCCESS, exit 0, 18 min 11 s. Surefire 233 pruebas en 14 clases y Failsafe 61 en 24 clases; cero fallos, errores u omitidas en ambas fases. Son 294 invocaciones satisfactorias de la suite integrada; las 233 de package son otra ejecución del mismo conjunto unitario/MVC, no escenarios adicionales. No se aplicaron filtros, exclusiones, cambios de código, reintentos de la suite ni ampliaciones de timeout. Los mensajes de diagnóstico de fallos provocados y el literal Unexpected web request failure son parte de las aserciones negativas satisfactorias, no errores de Maven ocultados.
+
+Reportes actuales: `target/surefire-reports/TEST-*.xml`, `target/failsafe-reports/TEST-*.xml` y failsafe-summary.xml. Copias separadas conservadas en `target/manage-tariffs-group10-verify-reports/surefire/` y `target/manage-tariffs-group10-verify-reports/failsafe/`; resumen sin propiedades de entorno ni secretos en `target/manage-tariffs-group10-report-summary.json`. La comprobación auxiliar `target/manage-tariffs-group10-reports.ps1` contrasta todas las 14 clases *Tests y 24 *IT existentes con los Running de este log y XML posteriores al inicio de verify; rechaza reportes ausentes/antiguos, cero pruebas o cualquier fallo/error/omisión. Comprueba también las 71 filas distintas y la ejecución satisfactoria de los 51 métodos concretos de la matriz siguiente, incluidas sus invocaciones parametrizadas. El conteo no sustituye la revisión semántica de aserciones y alternativas que documenta cada fila. Todos estos archivos de target son evidencia local ignorada, no contenido de distribución ni archivos a versionar.
+
+Las dos repeticiones Compose son satisfactorias (460 s de clase): proyectos `demandflow-it-6661518f6de343578b718857b153e468` y `demandflow-it-34574bf8733b497b85067dcebb7bbb02`, cada uno con destino -restore distinto, cuentas sintéticas y PGDATA propio. Raíz de clase `compose-bind-210355662925970130`, eliminada al finalizar. Se confirma recreación con distinto ID y mismo bind/identidad, bootstrap no repetido, respaldo/restauración íntegros y arranques sucesivos con historial, datos, estados/versiones, auditoría, propietarios, permisos de esquema/tabla/columna/secuencia, restricciones e índices intactos. No reaparece el ENOENT de initdb; su causa interna histórica sigue no demostrada y no se atribuye retrospectivamente a Docker/JUnit. Se reutiliza sin cambios la solución de aislamiento de 9.3.
+
+Digest final confirmado: `postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`, plataforma `linux/amd64`; autorización acotada y manifiesto amd64 común documentados en 9.3. No se amplía a futuras imágenes/arquitecturas ni se declara resuelto el riesgo de imagen. La nueva suite acredita además ArtifactIntegrityIT, JarFailuresIT, JarStartupIT, MigrationEvolutionIT, NativeFailureIT y SchemaValidationIT completos. La antigua expectativa de una tabla de JarStartupIT está resuelta por la adaptación aprobada de 9.1 y pasa ahora con cinco tablas/V1–V3; ya no es un impedimento pendiente.
+
+Limpieza posterior a Maven: contenedores, redes y volúmenes tienen exactamente los IDs iniciales de `target/manage-tariffs-group10-docker-baseline.json`, contrastados con `target/manage-tariffs-group10-docker-final.json`; cero raíces compose-bind-* restantes. Los finally cierran procesos JAR y contenedores propios antes de la limpieza JUnit; ningún error de limpieza TempDir. Solo se gestionan recursos de prueba, sin podas/reinicios ni lectura de secretos/almacenamiento permanentes. Se conservan únicamente reportes y logs ignorados como evidencia. El negativo acumulado de 9.3 sigue en `target/manage-tariffs-93-negative.xml`: dos fallos deliberados por compose-file ausente, no pruebas positivas ni resultados de esta suite; READY añade la comprobación automática actual de puerto aislado indisponible. No se convierte una omisión en éxito.
+
+Resultados por clase de la ejecución completa:
+
+| Suite | Clase | Pruebas | Fallos | Errores | Omitidas |
+|---|---|---:|---:|---:|---:|
+| surefire | AuditWriterTests | 12 | 0 | 0 | 0 |
+| surefire | CatalogCommandTests | 5 | 0 | 0 | 0 |
+| surefire | CatalogFailureTranslatorTests | 19 | 0 | 0 | 0 |
+| surefire | CatalogHttpMvcTests | 42 | 0 | 0 | 0 |
+| surefire | DefaultStartupTests | 3 | 0 | 0 | 0 |
+| surefire | DemandFlowApplicationTests | 1 | 0 | 0 | 0 |
+| surefire | PeriodDomainTests | 23 | 0 | 0 | 0 |
+| surefire | PeriodMvcTests | 38 | 0 | 0 | 0 |
+| surefire | PersistenceConfigurationTests | 6 | 0 | 0 | 0 |
+| surefire | PostgresReadinessTests | 1 | 0 | 0 | 0 |
+| surefire | RateMvcTests | 52 | 0 | 0 | 0 |
+| surefire | RateValueTests | 16 | 0 | 0 | 0 |
+| surefire | WebSafetyTests | 5 | 0 | 0 | 0 |
+| surefire | WebSecurityTests | 10 | 0 | 0 | 0 |
+| failsafe | ArtifactIntegrityIT | 1 | 0 | 0 | 0 |
+| failsafe | BootstrapIT | 1 | 0 | 0 | 0 |
+| failsafe | CatalogApplicationIT | 5 | 0 | 0 | 0 |
+| failsafe | CatalogAuditSchemaIT | 3 | 0 | 0 | 0 |
+| failsafe | CatalogAuditWriterIT | 2 | 0 | 0 | 0 |
+| failsafe | CatalogCommandAtomicityIT | 1 | 0 | 0 | 0 |
+| failsafe | CatalogFailureTranslationIT | 2 | 0 | 0 | 0 |
+| failsafe | CatalogHttpIT | 3 | 0 | 0 | 0 |
+| failsafe | CatalogPersistenceIT | 3 | 0 | 0 | 0 |
+| failsafe | CatalogSchemaIT | 3 | 0 | 0 | 0 |
+| failsafe | CatalogStateConcurrencyIT | 12 | 0 | 0 | 0 |
+| failsafe | CatalogUniquenessConcurrencyIT | 8 | 0 | 0 | 0 |
+| failsafe | ComposePersistenceIT | 2 | 0 | 0 | 0 |
+| failsafe | JarFailuresIT | 1 | 0 | 0 | 0 |
+| failsafe | JarStartupIT | 1 | 0 | 0 | 0 |
+| failsafe | MigrationEvolutionIT | 4 | 0 | 0 | 0 |
+| failsafe | NativeFailureIT | 1 | 0 | 0 | 0 |
+| failsafe | PeriodWebIT | 1 | 0 | 0 | 0 |
+| failsafe | PersistenceIT | 1 | 0 | 0 | 0 |
+| failsafe | PersistenceSupportIT | 1 | 0 | 0 | 0 |
+| failsafe | PostgresReadinessIT | 1 | 0 | 0 | 0 |
+| failsafe | RateWebIT | 1 | 0 | 0 | 0 |
+| failsafe | SchemaValidationIT | 2 | 0 | 0 | 0 |
+| failsafe | WebSecurityPersistenceIT | 1 | 0 | 0 | 0 |
+
+### Matriz final de 23 requisitos y 71 escenarios
+
+TP/HR/CA/LP y S1..Sn conservan el orden de las cuatro specs y la matriz aprobada de tasks.md. Cada fila identifica un escenario, sus alternativas y métodos concretos; no se suman pruebas de varias capas como escenarios adicionales. Las referencias HU/RN/RF/ADR se heredan de cada requisito, según las specs aprobadas. Los identificadores siguientes son abreviaturas de evidencia, no nuevos requisitos ni clases.
+
+| Evidencia | Clase y método verificable en Surefire/Failsafe |
+|---|---|
+| PW | `PeriodWebIT#periodPagesWriteOnlyValidatedVersionedCommandsWithTransactionalAudit` |
+| RW | `RateWebIT#rateMaintenanceKeepsReferencesStatesPrecisionAndServerAudit` |
+| HJ | `CatalogHttpIT#completeHttpJourneyConfirmsAuditAndKeepsRejectedRequestsUnchanged` |
+| HF | `CatalogHttpIT#everyHttpCommandRollsBackOnAuditBusinessAndDeferredCommitFailures` |
+| HC | `CatalogHttpIT#physicalConstraintsAfterPrechecksReturnSafe409Or404WithoutPartialWrites` |
+| PMread | `PeriodMvcTests#allReadsRenderInactiveRecordsEscapedTextNavigationAndTokensWithoutWrites` |
+| PMlabel | `PeriodMvcTests#missingOrBlankLabelsAreRejectedAndValidDatesSurvive` |
+| PMlimit | `PeriodMvcTests#codePointLimitDoesNotTreatSupplementaryCharactersAsTwo` |
+| PMdate | `PeriodMvcTests#invalidDatesAreRejectedInServer` |
+| PMcsrf | `PeriodMvcTests#everyPostRequiresValidCsrf` |
+| RMread | `RateMvcTests#allReadsShowImmutableReferencesInactiveStateAndAvailabilityWithEscapedLabels` |
+| RMref | `RateMvcTests#invalidOrMissingReferencesAreValidatedOnServer` |
+| RMamount | `RateMvcTests#invalidAmountsAreNeverRoundedAndRawInputSurvivesBothForms` |
+| RMprotected | `RateMvcTests#protectedFieldsAreRejectedOnEditAndStateAndNeverControlAudit` |
+| RMcsrf | `RateMvcTests#everyPostRejectsAbsentAndInvalidCsrfAndAcceptsValidCsrf` |
+| RMnoroutes | `RateMvcTests#nonexistentReferencesStaySafeAndThereAreNoTypeOrAuditCrudRoutes` |
+| PDlabel | `PeriodDomainTests#labelsNormalizeOnceAllowDuplicatesAndCountCodePointsInsteadOfUtf16Units` |
+| PDblank | `PeriodDomainTests#nullOrBlankLabelsAreRejected` |
+| PDduration | `PeriodDomainTests#inclusiveIntervalsHaveFlexibleDuration` |
+| PDinvalid | `PeriodDomainTests#datesMustBeStrictIsoAndPostgresRepresentable` |
+| PDedit | `PeriodDomainTests#editsValidateBeforeMutationAndStateChangesAreExplicit` |
+| RVvalid | `RateValueTests#validAmountsAreExactAndNormalizedOnlyAfterValidation` |
+| RVinvalid | `RateValueTests#invalidAmountsAreRejectedWithoutRounding` |
+| APperiod | `CatalogApplicationIT#periodsValidateNormalizeAndAuditFlexibleIntervalsWithoutAutomaticRates` |
+| APstate | `CatalogApplicationIT#periodStatePreservesIndividualRatesAndRejectsRedundantTransitions` |
+| APrate | `CatalogApplicationIT#ratesRequireFixedExistingReferencesActivePeriodExactAmountAndGlobalUniqueness` |
+| APcorrect | `CatalogApplicationIT#correctionsPreserveIdentityAssociationsAndAllStateCombinationsWhileTransitionsStayExplicit` |
+| APno | `CatalogApplicationIT#normalizedNoOpsAndEveryRejectionFamilyPreserveRowsVersionsAndAuditExactly` |
+| Srange | `CatalogSchemaIT#allPeriodStatesReserveInclusiveDatesAndAllowOnlyNonOverlappingIntervals` |
+| Smoney | `CatalogSchemaIT#ratesKeepGlobalCombinationExactMoneyAndReferentialIntegrity` |
+| Uperiod | `CatalogUniquenessConcurrencyIT#concurrentOverlappingPeriodsReachExclusionAndOnlyOneCommits` |
+| Urate | `CatalogUniquenessConcurrencyIT#duplicateRateCommandsSerializeAndPreserveActiveOrInactiveWinner` |
+| Ujdbc | `CatalogUniquenessConcurrencyIT#independentJdbcInsertsReachUniqueWithoutApplicationPeriodLock` |
+| Cstale | `CatalogStateConcurrencyIT#staleEditOrTransitionCannotOverwriteWinnerAfterWaitingForLock` |
+| Crace | `CatalogStateConcurrencyIT#rateCreationOrReactivationAndPeriodDeactivationRespectBothCommitOrders` |
+| AWmeta | `CatalogAuditWriterIT#runtimeWriterCommitsExactMetadataAndPreservesSuccessiveEventsWithAppendOnlyPermissions` |
+| AWrollback | `CatalogAuditWriterIT#callerTransactionRollsBackBusinessAndEveryAuditRowOnInitialIntermediateBusinessAndCommitFailures` |
+| AUperiod | `AuditWriterTests#periodCreationHasFourInitialFieldsOneServerMutationAndOneUtcInstant` |
+| AUrate | `AuditWriterTests#rateCreationSerializesOnlyItsFixedFunctionalFields` |
+| AUsnapshot | `AuditWriterTests#typedSnapshotsExcludeTechnicalFieldsAndPersistenceExposesOnlyAppend` |
+| PERM | `CatalogAuditSchemaIT#runtimeCanWriteOnlyApprovedColumnsAndCannotAlterHistoryOrFixedTypes` |
+| ATOMIC | `CatalogCommandAtomicityIT#everyCommandRollsBackOnBusinessAuditAndCommitFailuresAndNeverReturnsPrematureSuccess` |
+| PMODEL | `CatalogPersistenceIT#realMetamodelValidatesAndRuntimeSqlPersistsExactValuesWithoutReassignments` |
+| PERSIST | `PersistenceIT#flywayOwnsTheCatalogSchemaAndRepeatedStartupPreservesHistory` |
+| JAR | `JarStartupIT#packagedApplicationInitializesPersistenceBeforeAvailabilityAndPreservesV1` |
+| VALIDATE | `SchemaValidationIT#incompatibleCatalogFailsValidationWithoutRepairDdlOrAvailability` |
+| FLYempty | `MigrationEvolutionIT#emptyDatabaseMigratesExactlyV1V2V3AndSecondRunDoesNothing` |
+| FLYupgrade | `MigrationEvolutionIT#newVersionPreservesV1AndChecksumChangesAreRejectedWithoutRepair` |
+| DEFAULT | `DefaultStartupTests#persistenceRequiresDeliberateActivation` |
+| COMPOSE | `ComposePersistenceIT#deliveredComposePreservesItsBindDirectoryAndRestoresTheCatalogBackup` |
+| READY | `PostgresReadinessTests#unavailableIsolatedPortFailsAtTheReadinessDeadlineWithoutDockerOrFallback` |
+
+Los métodos parametrizados tienen entradas individuales en XML (`metodo(tipos)[n]`); sus valores se localizan en @ValueSource/@CsvSource/@MethodSource del Java correspondiente. Los bucles de integración son alternativas con aserciones explícitas dentro del caso, no supuestos implícitos ni pruebas omitidas. Las observaciones JDBC se abren después de terminar la transacción/solicitud. Se conserva el resultado de cada invocación, no solo el nombre de la clase.
+
+| Escenario | Evidencia concreta y alternativas/assertivas revisadas |
+|---|---|
+| TP1.S1 | PMread + PW: lista/detalle/edición con inactivos, etiqueta, fechas y estado; GET conserva snapshot. |
+| TP1.S2 | PW + HJ: token generado en sesión, alta válida, cuatro eventos confirmados y redirección a detalle. |
+| TP1.S3 | PMlabel + PMlimit + PMdate + PW: etiqueta/fechas manipuladas, 200 con errores, entradas válidas conservadas y snapshot sin escritura. |
+| TP1.S4 | PMcsrf + PW: los cuatro POST, token ausente e inválido → 403; sin cambios ni eventos. |
+| TP1.S5 | PMread + PW: etiqueta con marcado se muestra escapada en lista, detalle y formulario, no HTML activo. |
+| TP2.S1 | PDlabel + APperiod: espacios exteriores al alta y edición, etiqueta normalizada y antes/después real. |
+| TP2.S2 | PDblank + PMlabel + APno: null, vacío y blancos, rechazo sin mutación/eventos. |
+| TP2.S3 | PDlabel + PMlimit: 100/101 puntos de código, ASCII y suplementarios; admitir/rechazar sin truncar. |
+| TP2.S4 | APperiod + PW: dos períodos con etiqueta repetida, fechas distintas y ausencia de UNIQUE de etiqueta. |
+| TP3.S1 | PDduration + APperiod: anual, semestral y especial, sin anualidad obligatoria. |
+| TP3.S2 | PDduration + APperiod: un día incluido; Srange admite el día adyacente no ocupado. |
+| TP3.S3 | PDinvalid + PDedit + PMdate + APno: inicio/fin ausentes, ISO inválido e inicio posterior al fin, sin cambios. |
+| TP4.S1 | APperiod + APstate + Srange: alta/edición idéntica, contenida, contenedora y parcial izquierda/derecha; reservas activas e inactivas; rechazo en aplicación y GiST. |
+| TP4.S2 | Srange + PW: extremo 2027-06-30 compartido rechazado; SQLSTATE 23P01 o conflicto seguro. |
+| TP4.S3 | Srange + APperiod: 2027-06-30/2027-07-01 adyacentes admitidos. |
+| TP4.S4 | APperiod + PMODEL: cambio solo de etiqueta conserva fechas y excluye el propio id del solape. |
+| TP4.S5 | Uperiod: cuatro invocaciones alta/edición × activo/inactivo, exclusión física real, como máximo un commit y sin eventos parciales. |
+| TP5.S1 | APstate + HJ: desactivar período conserva tarifa activa e inactiva, sus versiones y valores, disponibilidad de ambas falsa. |
+| TP5.S2 | APstate: reactivar período conserva ambos estados individuales; integridad revalidada, solo tarifa activa disponible. |
+| TP5.S3 | APstate + APno + PW: baja ya inactiva/alta ya activa rechazadas, versión y eventos sin cambios. |
+| TP6.S1 | APperiod + PW: edición de fechas con versión vigente sin demandas, antes/después y versión confirmados juntos. |
+| TP6.S2 | Cstale: cuatro combinaciones de comandos de período; perdedor espera bloqueo, relee versión y no sobrescribe ni audita. |
+| HR1.S1 | APrate + RW: Soporte/Feature con referencias reales, 0.01 y máximo exactos, asociación y consulta preservadas. |
+| HR1.S2 | RMref + APrate + RW: referencias ausentes, tipo ilegal/no fijo y período inexistente, rechazo sin tarifa/evento. |
+| HR1.S3 | RMread + RW: lista/detalle/formulario de inactivos conserva tipo/período/COP/estado y acciones permitidas. |
+| HR1.S4 | APperiod + HJ: cero tarifas tras alta del período; dos tipos fijos, ninguna combinación automática obligatoria. |
+| HR2.S1 | APrate + Smoney: combinación ocupada activa o inactiva rechazada por aplicación y UNIQUE global. |
+| HR2.S2 | APrate + RW: Soporte y Feature del mismo período activo admitidos como combinaciones distintas. |
+| HR2.S3 | Urate + Ujdbc: dos invocaciones activo/inactivo en cada método, comandos serializados y UNIQUE por JDBC independiente sin ocultarlo con bloqueo; sin alta parcial. |
+| HR3.S1 | RMprotected + RW + PERM: periodId/typeId manipulados rechazados; UPDATE físico sin privilegio, sin nueva identidad ni eventos. |
+| HR3.S2 | APcorrect + RW: corrección preserva id/tipo/período y registra valor anterior y nuevo. |
+| HR4.S1 | RVvalid + APrate + PMODEL: 0.01 y 9999999999999.99 exactos, BigDecimal y lectura PostgreSQL sin conversión binaria. |
+| HR4.S2 | RVinvalid + RMamount + APno: null, vacío/no numérico, cero y negativos rechazados en alta/corrección sin cambios. |
+| HR4.S3 | RVinvalid + RMamount + APno: 12.345 y 12.340 rechazados antes de normalización/redondeo. |
+| HR4.S4 | RVinvalid + RMamount + APno: 10000000000000.00 rechazado, registro anterior preservado. |
+| HR5.S1 | APcorrect: período activo con tarifa activa e inactiva, valor cambia con auditoría sin cambiar estados. |
+| HR5.S2 | APcorrect + RW + HJ: período inactivo con tarifa activa e inactiva, valor y evento confirmados; ambos estados conservados y disponibilidad falsa. |
+| HR6.S1 | APrate + HJ + RMprotected: alta bajo período inactivo rechazada; comando no acepta estado solicitado y parámetro protegido no salta la barrera. |
+| HR6.S2 | APcorrect + RW: baja lógica conserva identidad, valor y combinación, disponibilidad falsa, sin DELETE. |
+| HR6.S3 | APcorrect + HJ: reactivación permitida con período activo, rechazada con inactivo, sin eventos del rechazo. |
+| HR6.S4 | APcorrect + APstate: cuatro combinaciones de estados; disponible solo activa/activo, sin columna ni cambios derivados. |
+| HR6.S5 | APcorrect + APno + HJ: desactivar inactiva/reactivar activa rechazado, sin versión/evento ficticios. |
+| HR7.S1 | Cstale: cuatro combinaciones de comandos de tarifa, versión obsoleta tras espera real rechazada sin sobrescritura/eventos. |
+| HR7.S2 | Crace: alta/reactivación × período primero/tarifa primero; estados, versiones, disponibilidad y eventos confirmados desde nuevas conexiones. |
+| HR8.S1 | RW + HJ: formulario/token válido sin login, confirmación conjunta y PRG solo después del commit. |
+| HR8.S2 | RMamount + RMref + RMprotected + RW: validación manipulada devuelve errores seguros, entrada conservada y snapshot intacto. |
+| HR8.S3 | RMcsrf + RMread + RW: cada POST con token ausente/inválido → 403 y marcado HTML escapado; no ejecución activa. |
+| CA1.S1 | APperiod + APrate + AUperiod + AUrate: ambas altas, cuatro campos, entidad/id/CREATE, estado anterior nulo. |
+| CA1.S2 | APperiod + PW: label/start_date/end_date con valores anteriores/nuevos solo de campos modificados. |
+| CA1.S3 | APcorrect + RW: cuatro combinaciones de estados, amount_cop antes/después y ninguna reactivación inventada. |
+| CA1.S4 | APstate + APcorrect + HJ: bajas/reactivaciones de ambas entidades, un evento active por transición; no eventos de tarifas por baja del período. |
+| CA2.S1 | AUperiod + AUrate + AWmeta + HJ: Clock, instante UTC truncado a microsegundos, UUID servidor y origen LOCAL_USER, sin identidad autenticada. |
+| CA2.S2 | AUperiod + AUrate + AWmeta: variantes LOCAL_USER/SYSTEM y lectura PostgreSQL exacta de SYSTEM sin introducir automatismos. |
+| CA2.S3 | RMprotected + PW + RW + AUsnapshot: origen/instante/antes-después/versiones y parámetros extra no controlan auditoría; snapshots tipados sin secretos. |
+| CA3.S1 | HJ + AWmeta: confirmación conjunta de filas/versiones/eventos después de responder; consulta JDBC independiente. |
+| CA3.S2 | AWrollback + ATOMIC + HF: ocho clases de comando y diez puntos de fallo inicial/intermedio de auditoría; rollback de negocio/eventos, 500 seguro sin PRG. |
+| CA3.S3 | ATOMIC + HF + HC + Uperiod + Urate: fallo de negocio/constraint diferida al commit, exclusión/UNIQUE/FK y versión; sin datos ni eventos parciales. |
+| CA4.S1 | APno + HJ: etiqueta normalizada equivalente y 12.3/12.30; snapshot completo/versiones/eventos idénticos. |
+| CA4.S2 | APno + APstate + APcorrect: redundancias en ambos estados de ambas entidades, sin cambios ni eventos. |
+| CA4.S3 | APno + HJ + Cstale + Uperiod + Urate: valor inválido, duplicado, solape, estado incompatible y versión vieja; cada familia conserva snapshot tras rechazo. |
+| CA5.S1 | AWmeta: dos correcciones 12.30→99.99→100.01, eventos iniciales intactos y cuatro UUID de mutación preservados. |
+| CA5.S2 | AWmeta + PERM + AUsnapshot + RMnoroutes: UPDATE/DELETE/TRUNCATE denegados 42501, sin API de mantenimiento ni rutas de historial. |
+| LP1.S1 | PERSIST + JAR + PMODEL: plataforma Java 21/Boot 4.1.2, Flyway antes de JPA y metamodelo real sobre PostgreSQL. |
+| LP1.S2 | PERSIST + PERM: runtime limitado y sin CREATE/superusuario/infra/DELETE, migrador distinto y propietario, permisos de columnas/secuencias. |
+| LP2.S1 | PERSIST + PMODEL + JAR: Hibernate validate sin DDL; cuatro entidades y cinco tablas totales, historial conservado. |
+| LP2.S2 | VALIDATE: dos invocaciones tabla/columna, causa efectiva missing table/column, fallo saneado espontáneo, sin DDL ni disponibilidad. |
+| LP3.S1 | FLYempty + Srange + Smoney + PERM: base vacía V1→V2→V3, dos tipos fijos, restricciones/ACL reales e historial ordenado. |
+| LP3.S2 | FLYupgrade + JAR: V1 vigente→pendientes, checksum/historial V1 intactos, segundo arranque sin reaplicar ni recrear almacenamiento. |
+| LP4.S1 | COMPOSE + FLYempty + JAR: dos proyectos/PGDATA y destinos restore independientes; nuevas cuentas sintéticas, recreación, respaldo/restauración y limpieza sin usar desarrollo. |
+| LP4.S2 | DEFAULT + JAR y package: default/unrelated/URLs presentes no activan DataSource/Flyway/JPA/catálogo; empaquetado sin infraestructura. |
+| LP4.S3 | READY más COMPOSE negativo acumulado de 9.3: puerto aislado indisponible falla con plazo; compose-file deliberadamente ausente falla antes de secretos/Docker/JAR con mensaje fijo. Los dos fallos negativos esperados no se cuentan como pruebas positivas. |
+
+Total revisado: TP 22 escenarios/6 requisitos, HR 25/8, CA 15/5 y LP 9/4 = 71/23. No acredita integración con demandas (bloqueo de fechas usadas, snapshots, selección/importes) ni consulta visual HU-006. Esas dependencias siguen expresamente diferidas por D2. La evidencia visual real de 8.3 se conserva en openspec/changes/manage-tariffs/evidence/8.3/after-csp-verified/ (browser-report.json, COMPLETE_NO_CSP_ERRORS, externalRequests vacío y capturas escritorio/móvil); no se declara un nuevo recorrido en navegador durante el grupo 10.
+
+### 10.2 — Revisión funcional, arquitectónica y técnica para aprobación humana
+
+Solo después del cierre acreditado de 10.1 se revisa 10.2 (OpenSpec confirma 32/33 y sourcePath tasks.md, línea 92 aún pendiente). Revisión del diff acumulado ea31185..ff75b09 y del diff local: 117 archivos del incremento ya publicado, más documentación de este cierre. No se modifica código ni pruebas en el grupo 10: los cambios nuevos se limitan a esta evidencia, casillas 10.1/10.2 y ampliación acumulativa de `docs/engineering/local-persistence-guide.md` con comandos ya verificados y operación futura condicionada. Se conservan todos los registros anteriores y el encabezado existente. Sin archivos SQL nuevos, dependencias, infraestructura, funcionalidades ajenas ni correcciones editoriales de data-model.md o referencias históricas de setup-database.
+
+| Decisiones | Revisión y evidencia |
+|---|---|
+| D1/D8, T5; ADR-006 | audit recibe snapshots escalares, sin importaciones de tariffs. Escritor/insert usan MANDATORY, una transacción del caso de uso, UTC/microsegundos y eventos por campo. AWmeta/AWrollback/ATOMIC/HF acreditan append-only ordinario y atomicidad, sin UI HU-006 ni garantía frente al administrador. |
+| D2, T1; ADR-001/008 | Un proceso Boot; web delega en application, dominio conserva reglas y application coordina repositorios/audit. Sin consultas de repositorio desde web, dependencias inversas desde dominio, módulo demands, tablas/entidades de demandas o interfaces/capas especulativas. Las anotaciones JPA en dominio y reutilización de sus validaciones en DTO son las decisiones pragmáticas aprobadas de T1/T3. |
+| D3, T2/T8; ADR-003/004 | Cuatro entidades reales, Flyway V1→V2→V3, Hibernate validate, sin DDL/SQL init, open-in-view=false. Perfil persistence optativo con registro condicionado; default/URLs presentes no crean DataSource/Flyway/JPA/catálogo. PERSIST/JAR/VALIDATE/FLYempty/FLYupgrade y ArtifactIntegrityIT conservan las garantías canónicas. |
+| D4, T3; HU-001/RN-001/010/040/041, RF-PER-002/004 | Etiqueta normalizada hasta 100 puntos de código y no única; intervalos inclusivos/flexibles sin solape en cualquier estado. PD/PM/APperiod/Srange/Uperiod cubren extremos, Unicode y carreras. El mínimo -4712-01-01 aprobado como concreción de T3 según pgJDBC se conserva; máximo fin +5874897-12-30 con sucesor representable. No se introduce límite funcional nuevo. |
+| D5/D6/D7/D9, T3/T4; HU-002/RN-003/004/026/028/041, RF-TAR-001..003 y RF-MON-001/004/005 | Asociaciones inmutables y permisos por columna; BigDecimal/NUMERIC(15,2), sin redondeo de entradas; correcciones bajo período inactivo conservan estados y no habilitan uso. Altas/reactivaciones exigen período activo, disponibilidad deriva de ambos estados, redundancias/versiones viejas/no-op no escriben. APcorrect/APno/RW/HJ/PERM y carreras reales acreditan las reglas. |
+| T4; RF-CON-001..005, ADR-004/006/007 | READ_COMMITTED y @Version, orden período→tarifa→auditoría, lock_timeout 5 s y statement_timeout 15 s intactos. Traductor fuera de transacción fallida; 200 validación, 409 conflictos/recarga sin sustituir versión ni reintento, 404 referencia/FK conocida, 403 acceso/CSRF, 500 seguro auditoría/inesperado. AccessDeniedException/ErrorResponse se relanzan; log fijo sin Throwable/SQL/inputs. PRG después del commit; pruebas verifican resultados por conexiones independientes. |
+| T6/T7; ADR-005/007 | DTO separados, Thymeleaf/Bootstrap local oficial intactos, CSRF/cabeceras/escape y navegación probados. Enmienda formal T7 img-src 'self' data: se conserva exactamente en código/pruebas/diseño; no scripts/estilos inline ni red externa en plantillas. No se modifica la cadena de seguridad. |
+| T6 y concreciones aprobadas; ADR-002 | Java 21, Boot 4.1.2 y dependencias gestionadas conservados. Las excepciones expresamente aprobadas siguen siendo spring-security.version=7.1.3 y pgJDBC compile como concreción de T4, sin nuevas bibliotecas. Bootstrap 5.3.8 vendorizado sin editar. No se reinterpretan como cambios de decisión pendientes. |
+| T9; ADR-008 | Package/verify completos, 38 clases y reportes nuevos, 71 filas con casos concretos. Pruebas reales de concurrencia/rollback, dos ejecuciones Compose y negativo acumulado separado. No se usan pruebas omitidas ni el histórico incompleto after-csp/ como evidencia positiva. Revisión humana pendiente; no publicación, sync ni archive. |
+
+Contraste canónico: se conservan íntegramente los cuatro bloques MODIFIED del delta local-persistence, sus nueve escenarios y las garantías no modificadas (plataforma/almacenamiento, loopback, cuentas/secretos, repetición/checksums, activación deliberada, fallos acotados y default sin BD). Las canónicas siguen sin sincronizar por restricción del usuario: su límite histórico de cero negocio se evoluciona mediante el delta aprobado, no editando silenciosamente la fuente. application-startup permanece intacta y sus regresiones pasan. Las dependencias posteriores RF-PER-001/002, RN-006/027/029, RF-TAR-001/004 y RF-CON-002 respecto a demandas/snapshots siguen diferidas, sin dobles productivos que simulen su cumplimiento.
+
+Comprobaciones estáticas: cero imports internos desde dominio hacia web/application/persistence, desde audit hacia tariffs o desde web hacia repositorios. La búsqueda genérica persistence en web solo encuentra jakarta.persistence.EntityNotFoundException, resultado de aplicación manejado por el advice aprobado, no acceso a repositorio. La búsqueda @Entity también encuentra @EntityScan: falso positivo de configuración; las cuatro entidades reales son TariffPeriod, RequirementType, HourlyRate y CatalogAuditEvent, corroboradas por JPA. CatalogWebExceptionHandler está limitado a los dos controladores, Order(0), antes del fallback SafeWebExceptionHandler; no hay @ExceptionHandler local duplicado. Las pruebas 403/404/409/500 pasan sin debilitar sus aserciones. Búsquedas de estilos/scripts/handlers inline, th:utext y src/href externos en plantillas sin coincidencias; xmlns:th y meta content de búsquedas amplias anteriores no son recursos externos ni eventos inline.
+
+Protección e integridad: 29 hashes de la línea base local permanecen idénticos, incluidos los 11 archivos históricos after-csp/. V1 E67492D16CFB2E92CD85CF3A2DEB76417DB1833B1002071D349B13427F8D3D61; V2 4BA8864DA9AACAC7F9F331E5C23461FE355AF15DD0B0466B525C7E25D19D090B; V3 97618275A8A7A59EB9D1FA455F92AEFCEA2FE85694FC2F33BCD7344848DDA424. Diff de implementación vacío para requisitos/arquitectura/ADR/canónicas/Compose/V1. Diff local de código/configuración/Maven/wrappers vacío; target sin archivos versionados e índice vacío. No se inspeccionan datos/credenciales permanentes ni D:/DOCKER_DATA/POSTGRES_DATA.
+
+Limitaciones y riesgos residuales: el MVP sigue sin autenticación y restringido a loopback/no exposición pública; no se promete inviolabilidad administrativa. Se mantienen la aprobación acotada y observaciones de seguridad de imagen/dependencias, sin nuevos escaneos, resolución global de CVE ni aceptación de riesgos adicionales. Persisten las observaciones históricas de logging de excepciones relanzadas y avisos Mockito/JVM; la suite satisfactoria no los borra. El ENOENT histórico de bind Windows no tiene causa interna demostrada; los dos recorridos actuales pasan con el aislamiento aprobado. Se conserva sin corregir mvnw y los asuntos editoriales fuera de alcance. No hay impedimento funcional/técnico actual detectado que exija variar D1–D9/T1–T9.
+
+Operación posterior: la guía amplía las instrucciones de identificación de destino/puerto/secretos existentes, aprobación operativa separada y respaldo recuperable antes de arrancar el JAR con --spring.profiles.active=persistence. Ese arranque aplica pendientes con el migrador y valida JPA; no se ejecutó sobre la BD permanente. Sin el perfil, el mismo JAR sigue sin BD. Mantener contenedor, credenciales y D:/DOCKER_DATA/POSTGRES_DATA, sin reinicializar ni recrear. Ante fallo V3 puede existir V2 confirmada: conservar estado, diagnosticar y corregir hacia adelante, sin repair/clean/baseline ni DDL automático.
+
+Validaciones de cierre: openspec status --change manage-tariffs confirma spec-driven y 4/4 artefactos; openspec validate manage-tariffs --strict satisfactorio. El primer git diff --check detectó únicamente una línea en blanco sobrante al EOF de esta nueva sección; se eliminó y la comprobación posterior pasó, sin cambiar contenido histórico ni código. Revisión explícita de los tres documentos: sin espacios finales, marcadores de conflicto o falta de salto final. Ningún archivo nuevo a versionar; los únicos 11 sin seguimiento son los históricos after-csp/, idénticos por hash y excluidos. El contenido de evidence.md publicado en HEAD permanece intacto línea por línea como prefijo del registro acumulativo. Bootstrap CSS y LICENSE conservan D85327D99C7A3EE1F9B5D0500D1370ACEA3AD2DB39C163C2F51F232BAEDBDEDE / 4620C84AD5CE8602FF65640ED6B7C8B78EBB9E036584F0EBC1CCC88206A4BB51. Los avisos LF/CRLF de Git no son errores de diff.
+
+Con las aceptaciones de 10.1 y 10.2 contrastadas se marcan únicamente sus dos casillas: 33/33 tareas, sujetas a revisión humana final ADR-008. Punto de recuperación: feature/manage-tariffs, HEAD ff75b090c9d3a484bf5c34e742c10e402b047aa3; sin commits nuevos ni staging. Cambios locales autorizados solo en docs/engineering/local-persistence-guide.md, openspec/changes/manage-tariffs/evidence.md y tasks.md; after-csp/ conservado sin seguimiento, target ignorado. Los resultados completos de package/verify, matriz 71/23 y recursos Docker iniciales/finales están referenciados arriba. No se realizaron commit, push, merge, sync, archive ni migraciones/operaciones permanentes. Se detiene para aprobación humana; completar tareas no autoriza despliegue permanente ni cierre Git.
