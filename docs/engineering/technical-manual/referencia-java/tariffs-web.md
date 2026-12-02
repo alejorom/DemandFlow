@@ -8,7 +8,7 @@ Paquete `io.github.alejorom.demandflow.tariffs.web`. La [tabla de rutas y result
 
 **Para empezar**. Cuando abres el detalle de un período, este controlador pide los datos al servicio y elige la plantilla que se convertirá en HTML. Cuando envías un formulario, traduce el resultado de la escritura en una página o una redirección.
 
-+**Responsabilidad y dependencias**. Clase `@Controller` para vigencias, con `@RequestMapping("/tariffs/periods")`. El constructor recibe `periods: TariffPeriodService` y `failures: CatalogFailureTranslator`. Spring registra la clase mediante la configuración persistente.
+**Responsabilidad y dependencias**. Clase `@Controller` para vigencias, con `@RequestMapping("/tariffs/periods")`. El constructor recibe `periods: TariffPeriodService` y `failures: CatalogFailureTranslator`. Spring registra la clase mediante la configuración persistente.
 
 **Métodos de lectura**. `list()` presenta `periods`. `newPeriod()` prepara `PeriodForm`. `detail(Long id)` carga el detalle y un `StateForm`. `edit(Long id)` del GET prepara `PeriodForm.Edit` con etiqueta, fechas y versión. Las cuatro operaciones usan `@GetMapping` y devuelven `ModelAndView`.
 
@@ -42,7 +42,7 @@ ModelAndView list() { return new ModelAndView("tariffs/periods/list", "periods",
 
 **Para empezar**. Este controlador prepara la pantalla de tarifas con las opciones que necesita. En la pantalla de corrección enseña el período y el tipo como datos fijos, mientras recibe el importe y la versión que se envían.
 
-+**Responsabilidad y dependencias**. Clase `@Controller` con `@RequestMapping("/tariffs/rates")`. El constructor recibe `rates: HourlyRateService`, `periods: TariffPeriodService` y `failures: CatalogFailureTranslator`.
+**Responsabilidad y dependencias**. Clase `@Controller` con `@RequestMapping("/tariffs/rates")`. El constructor recibe `rates: HourlyRateService`, `periods: TariffPeriodService` y `failures: CatalogFailureTranslator`.
 
 **Métodos de lectura**. `list()` presenta `rates`. `newRate()` prepara `RateForm.Create` y `options(ModelAndView)` añade períodos y tipos. `detail(Long id)` incluye `StateForm`. `edit(Long id)` prepara `RateForm.Edit` con importe y versión. Los `@GetMapping` devuelven `ModelAndView`.
 
@@ -58,7 +58,7 @@ ModelAndView list() { return new ModelAndView("tariffs/periods/list", "periods",
 
 **Para empezar**. Los valores de un formulario llegan como texto. Este objeto permite comprobarlos y devolverlos a la pantalla si una fecha es imposible o falta la etiqueta.
 
-+**Responsabilidad y atributos**. Clase DTO con constructor sin argumentos implícito y campos `label`, `startDate` y `endDate` de tipo `String`. Conserva texto recibido para volver a mostrarlo. Los accesores leen o asignan los campos del mismo nombre.
+**Responsabilidad y atributos**. Clase DTO con constructor sin argumentos implícito y campos `label`, `startDate` y `endDate` de tipo `String`. Conserva texto recibido para volver a mostrarlo. Los accesores leen o asignan los campos del mismo nombre.
 
 **Métodos y anotaciones**. `isValidLabel()` y `isValidDates()` usan `@AssertTrue` y devuelven booleanos al validar contra `TariffPeriod`. `normalizedLabel()` devuelve la etiqueta normalizada. `start()` y `end()` devuelven `LocalDate`. Los conversores pueden lanzar `IllegalArgumentException` ante datos inválidos.
 
@@ -76,7 +76,7 @@ Clase estática que añade `expectedVersion: Long` con `@NotNull` y `@PositiveOr
 
 **Para empezar**. El navegador envía el importe como texto. Guardarlo tal como llegó permite mostrar el valor introducido si tiene demasiados decimales y convertirlo a `BigDecimal` solo cuando cumple las reglas.
 
-+**Responsabilidad y atributos**. Clase DTO con constructor sin argumentos implícito. Guarda `amountCOP: String` con los accesores `getAmountCOP()` y `setAmountCOP(String)`. El controlador usa las variantes de alta y edición.
+**Responsabilidad y atributos**. Clase DTO con constructor sin argumentos implícito. Guarda `amountCOP: String` con los accesores `getAmountCOP()` y `setAmountCOP(String)`. El controlador usa las variantes de alta y edición.
 
 **Métodos y anotaciones**. `isValidAmount()` usa `@AssertTrue` y devuelve si el dominio acepta la entrada. `amount()` devuelve el `BigDecimal` convertido por `HourlyRate` y puede lanzar `IllegalArgumentException` si la entrada es inválida.
 
@@ -98,7 +98,7 @@ Clase estática con `expectedVersion: Long` obligatorio y no negativo mediante `
 
 **Para empezar**. Un botón para activar o desactivar también envía la versión que mostraba la página. Si alguien cambió ese registro mientras la página seguía abierta, el servicio puede detectar la diferencia.
 
-+**Responsabilidad y atributos**. Clase DTO de baja lógica o reactivación. Su único campo es `expectedVersion: Long`, con `@NotNull` y `@PositiveOrZero`.
+**Responsabilidad y atributos**. Clase DTO de baja lógica o reactivación. Su único campo es `expectedVersion: Long`, con `@NotNull` y `@PositiveOrZero`.
 
 **Métodos y ejemplo**. `getExpectedVersion()` devuelve la versión y `setExpectedVersion(Long expectedVersion)` la asigna y devuelve `void`. Los controladores precargan, por ejemplo, la versión 2 en el detalle. La validación de bean comprueba su forma y el servicio compara con la versión vigente.
 
@@ -112,7 +112,7 @@ Clase estática con `expectedVersion: Long` obligatorio y no negativo mediante `
 
 **Para empezar**. Varios formularios comparten la misma forma de devolver errores. Esta clase permite que ambos controladores conserven los valores enviados y respondan con el estado HTTP apropiado.
 
-+**Responsabilidad y atributos**. Clase final de paquete, con constructor privado y métodos estáticos. Su `LOG` emite un mensaje fijo en errores internos. Trabaja con tipos MVC y con el traductor de catálogo.
+**Responsabilidad y atributos**. Clase final de paquete, con constructor privado y métodos estáticos. Su `LOG` emite un mensaje fijo en errores internos. Trabaja con tipos MVC y con el traductor de catálogo.
 
 **Métodos**. `bindOnly(WebDataBinder binder, String... fields)` devuelve `void`, limita el binding e incluye el token. `rejectUnexpected(HttpServletRequest request, BindingResult errors, String... fields)` devuelve `void` y registra campos no permitidos o repetidos en `errors`. `form(String view, BindingResult errors)` devuelve `ModelAndView` a partir del modelo de binding. `submit(ModelAndView page, BindingResult errors, CatalogFailureTranslator translator, Supplier<ModelAndView> command)` devuelve la página si hay errores o ejecuta el comando y traduce fallos fuera de la transacción. Relanza denegación de acceso e implementaciones de `ErrorResponse`.
 
@@ -126,7 +126,7 @@ Clase estática con `expectedVersion: Long` obligatorio y no negativo mediante `
 
 **Para empezar**. Si pides el detalle de un registro que ya no existe, los dos controladores pueden mostrar la misma página de error con HTTP 404. Una sola pieza define esa respuesta para ambos.
 
-+**Responsabilidad y anotaciones**. Clase sin campos. `@ControllerAdvice` se limita a los dos controladores del catálogo y `@Order(0)` prioriza este handler específico.
+**Responsabilidad y anotaciones**. Clase sin campos. `@ControllerAdvice` se limita a los dos controladores del catálogo y `@Order(0)` prioriza este handler específico.
 
 **Método y ejemplo**. `missingReference()` usa `@ExceptionHandler(EntityNotFoundException.class)` y `@ResponseStatus(NOT_FOUND)`. Devuelve el nombre de vista `error`, sin parámetros ni excepciones declaradas. Por ejemplo, se aplica al cargar el detalle de un período ausente.
 

@@ -8,7 +8,7 @@ Paquete `io.github.alejorom.demandflow.tariffs.persistence`. Son interfaces sin 
 
 **Para empezar**. Un repositorio ofrece operaciones como buscar por ID o comprobar rangos. Spring Data crea la implementación de la interfaz y el servicio la usa para consultar las vigencias.
 
-+**Responsabilidad**. Interfaz de vigencias que usa `TariffPeriod`. Ofrece lectura, alta y consultas para la integridad concurrente.
+**Responsabilidad**. Interfaz de vigencias que usa `TariffPeriod`. Ofrece lectura, alta y consultas para la integridad concurrente.
 
 **Métodos**. `save(TariffPeriod period)` devuelve la entidad guardada. `findById(Long id)` devuelve `Optional<TariffPeriod>` y `findAllByOrderByIdAsc()` devuelve `List<TariffPeriod>`. `overlaps(LocalDate startDate, LocalDate endDate, Long excludedId)` aplica `@Query` con parámetros nombrados para devolver si los rangos comparten una fecha. Un `excludedId` nulo incluye todas las filas. `findByIdForUpdate(Long id)` devuelve `Optional<TariffPeriod>` y usa `@Lock(PESSIMISTIC_WRITE)` dentro de la transacción.
 
@@ -32,7 +32,7 @@ La consulta busca por el parámetro `id` y adquiere el bloqueo de escritura mien
 
 **Para empezar**. Para mostrar una tarifa hace falta información de varias filas. La consulta de catálogo reúne esos datos y calcula la disponibilidad en la BD con los dos estados que observa en esa consulta.
 
-+**Responsabilidad**. Interfaz para escrituras, lecturas y proyecciones de `HourlyRate`.
+**Responsabilidad**. Interfaz para escrituras, lecturas y proyecciones de `HourlyRate`.
 
 **Métodos**. `save(HourlyRate rate)` devuelve la entidad guardada. `findById(Long id)` devuelve `Optional<HourlyRate>` y `findAllByOrderByIdAsc()` las entidades por ID. `existsByPeriod_IdAndType_Id(Long periodId, Short typeId)` devuelve si el par existe. `findPeriodIdById(Long id)` usa `@Query` para devolver `Optional<Long>` con el ID escalar. `readCatalog(Long id)` usa `@Query` para devolver `List<RateRead>`. Con `null` devuelve todo el catálogo ordenado por ID. Sus referencias usan `@Param`.
 
@@ -50,7 +50,7 @@ Interfaz de proyección. Los accesores exponen ID de tarifa y período, etiqueta
 
 **Para empezar**. Para rellenar la lista de tipos, el servicio pide a este repositorio las opciones ordenadas. Si busca un ID inexistente, `Optional` representa la ausencia y el servicio decide cómo responder.
 
-+**Responsabilidad y métodos**. Interfaz de lectura de `RequirementType`. `findById(Short id)` devuelve `Optional<RequirementType>` y `findAllByOrderByIdAsc()` devuelve `List<RequirementType>`. Carece de métodos de escritura y de anotaciones especiales de consulta.
+**Responsabilidad y métodos**. Interfaz de lectura de `RequirementType`. `findById(Short id)` devuelve `Optional<RequirementType>` y `findAllByOrderByIdAsc()` devuelve `List<RequirementType>`. Carece de métodos de escritura y de anotaciones especiales de consulta.
 
 **Ejemplo y trazabilidad**. El servicio obtiene las dos opciones del formulario de alta. HU-002, RN-003, RF-TAR-002, [hourly-rates](../../../../openspec/specs/hourly-rates/spec.md), [CatalogApplicationIT](../../../../src/test/java/io/github/alejorom/demandflow/CatalogApplicationIT.java) y [CatalogAuditSchemaIT](../../../../src/test/java/io/github/alejorom/demandflow/CatalogAuditSchemaIT.java), `runtimeCanWriteOnlyApprovedColumnsAndCannotAlterHistoryOrFixedTypes`.
 

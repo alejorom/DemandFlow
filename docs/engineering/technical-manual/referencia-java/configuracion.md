@@ -8,7 +8,7 @@ Paquetes `io.github.alejorom.demandflow` y `io.github.alejorom.demandflow.config
 
 **Para empezar**. Al ejecutar el JAR, Java llama a `main`. Ese método entrega el control a Spring Boot, que prepara el servidor y los objetos de la aplicación. Los argumentos que configuras en el IDE llegan aquí como texto.
 
-+**Responsabilidad**. Clase principal. Arranca Spring y deja que la configuración persistente decida cuándo registrar el catálogo.
+**Responsabilidad**. Clase principal. Arranca Spring y deja que la configuración persistente decida cuándo registrar el catálogo.
 
 **Atributos y anotaciones**. Sin estado de instancia. `@SpringBootApplication` excluye `UserDetailsServiceAutoConfiguration`. `@ComponentScan` conserva los filtros de Boot y excluye los paquetes de `tariffs` y `audit` del escaneo general.
 
@@ -34,7 +34,7 @@ public static void main(String[] args) {
 
 **Para empezar**. Un perfil es un interruptor de arranque. Activar `persistence` permite que Spring encuentre las piezas del catálogo y prepare el reloj que usará la auditoría.
 
-+**Responsabilidad**. Clase de configuración que registra los componentes, entidades y repositorios del catálogo persistente.
+**Responsabilidad**. Clase de configuración que registra los componentes, entidades y repositorios del catálogo persistente.
 
 **Atributos y anotaciones**. Sin campos. `@Configuration(proxyBeanMethods = false)` y `@Profile("persistence")` condicionan la configuración. `@ComponentScan`, `@EntityScan` y `@EnableJpaRepositories` indican los paquetes específicos.
 
@@ -61,7 +61,7 @@ Clock catalogAuditClock() {
 
 **Para empezar**. Si se activa la persistencia con una contraseña vacía, conviene detenerse antes de abrir una conexión. Esta clase revisa primero que las propiedades necesarias estén presentes y que las URL tengan la forma esperada.
 
-+**Responsabilidad**. Clase de paquete que valida propiedades obligatorias antes de inicializar conexiones. Depende de `Environment`.
+**Responsabilidad**. Clase de paquete que valida propiedades obligatorias antes de inicializar conexiones. Depende de `Environment`.
 
 **Atributos y anotaciones**. Sin campos. `@Configuration(proxyBeanMethods = false)` con `@Profile("persistence")`.
 
@@ -81,7 +81,7 @@ Excepción estática de la configuración. Su constructor recibe el nombre de pr
 
 **Para empezar**. Un fallo de arranque suele estar envuelto en varias excepciones. El analizador sigue esa cadena para mostrar una categoría útil, como configuración incompleta o conexión rechazada.
 
-+**Responsabilidad**. Adaptador de diagnóstico de Spring Boot que clasifica fallos de configuración, conexión, validación de esquema y migraciones.
+**Responsabilidad**. Adaptador de diagnóstico de Spring Boot que clasifica fallos de configuración, conexión, validación de esquema y migraciones.
 
 **Configuración**. Sin campos. Extiende `AbstractFailureAnalyzer<Throwable>` y se registra en [spring.factories](../../../../src/main/resources/META-INF/spring.factories).
 
@@ -97,7 +97,7 @@ Excepción estática de la configuración. Su constructor recibe el nombre de pr
 
 **Para empezar**. Si ocurre un error inesperado al atender una página, el navegador recibe una página genérica. Una denegación de acceso sigue el recorrido de seguridad correspondiente.
 
-+**Responsabilidad**. Clase de respaldo transversal para errores MVC inesperados.
+**Responsabilidad**. Clase de respaldo transversal para errores MVC inesperados.
 
 **Atributos y anotaciones**. `LOG` escribe un mensaje fijo. `@ControllerAdvice` y `@ConditionalOnWebApplication` la registran en el contexto servlet.
 
@@ -113,7 +113,7 @@ Excepción estática de la configuración. Su constructor recibe el nombre de pr
 
 **Para empezar**. La cadena de filtros recibe una petición antes de que llegue al controlador. En un formulario de escritura, Spring usa el token CSRF para comprobar que la petición lleva el valor esperado.
 
-+**Responsabilidad**. Clase que configura la cadena de seguridad servlet. Su entrada es `HttpSecurity`, que Spring proporciona.
+**Responsabilidad**. Clase que configura la cadena de seguridad servlet. Su entrada es `HttpSecurity`, que Spring proporciona.
 
 **Atributos y anotaciones**. Sin campos. `@Configuration(proxyBeanMethods = false)` y `@ConditionalOnWebApplication` acotan el registro. `@Bean` publica la cadena.
 

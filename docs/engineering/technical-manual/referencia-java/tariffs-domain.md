@@ -8,7 +8,7 @@ Paquete `io.github.alejorom.demandflow.tariffs.domain`. Las entidades aplican re
 
 **Para empezar**. Piensa en un período como una etiqueta y dos días del calendario. La clase decide si esos datos son válidos por sí mismos antes de comparar el período con otras filas.
 
-+**Responsabilidad**. Entidad para una vigencia. Usa `LocalDate` para fechas sin hora, con límites finitos del recorrido JDBC y PostgreSQL.
+**Responsabilidad**. Entidad para una vigencia. Usa `LocalDate` para fechas sin hora, con límites finitos del recorrido JDBC y PostgreSQL.
 
 **Atributos y anotaciones**. `id: Long` se genera por identidad. `label: String` se limita a 100 caracteres. `startDate` y `endDate` son `LocalDate` con tipo JDBC explícito. `active: boolean` inicia en `true`. `version: Long` usa `@Version`. `@Entity` y `@Table` mapean `demandflow.tariff_period`.
 
@@ -36,7 +36,7 @@ private Long version;
 
 **Para empezar**. Para representar dinero conviene poder leer y comparar los decimales con exactitud. Una tarifa sabe cuánto vale y si está activa. El servicio cruza ese estado con el del período para determinar la disponibilidad.
 
-+**Responsabilidad**. Entidad de tarifa por período y tipo. Usa `BigDecimal` para conservar precisión decimal.
+**Responsabilidad**. Entidad de tarifa por período y tipo. Usa `BigDecimal` para conservar precisión decimal.
 
 **Atributos y anotaciones**. `id: Long` se genera por identidad. `period: TariffPeriod` y `type: RequirementType` son `@ManyToOne` perezosas y obligatorias con `@JoinColumn(updatable = false)`. `amountCop: BigDecimal` mapea `NUMERIC(15,2)`, `active: boolean` inicia en `true` y `version: Long` usa `@Version`. `@Entity` y `@Table` mapean `demandflow.hourly_rate`.
 
@@ -64,7 +64,7 @@ En Java, `period` es una referencia a un objeto. En PostgreSQL, `period_id` es l
 
 **Para empezar**. En el formulario, `Soporte` y `Feature` son opciones con identificadores estables cargadas por la migración. Esta entidad permite leer esos valores desde Java.
 
-+**Responsabilidad**. Entidad de solo lectura en el catálogo. V2 carga `Soporte` y `Feature`.
+**Responsabilidad**. Entidad de solo lectura en el catálogo. V2 carga `Soporte` y `Feature`.
 
 **Atributos y anotaciones**. `id: Short` es `@Id` sin generación automática. `code: String` es único y `name: String` es el nombre. Ambos son obligatorios y de longitud máxima 7. `@Entity` y `@Table` mapean `demandflow.requirement_type`.
 
@@ -80,7 +80,7 @@ En Java, `period` es una referencia a un objeto. En PostgreSQL, `period_id` es l
 
 **Para empezar**. Al intentar desactivar una tarifa ya inactiva, el dominio puede devolver un motivo con nombre. Eso permite presentar el conflicto sin adivinar su significado a partir de un mensaje.
 
-+**Responsabilidad**. Excepción de negocio que extiende `IllegalStateException`. Transporta un motivo explícito que el traductor puede clasificar.
+**Responsabilidad**. Excepción de negocio que extiende `IllegalStateException`. Transporta un motivo explícito que el traductor puede clasificar.
 
 **Atributos y métodos**. `reason: Reason` es final. `CatalogConflictException(Reason reason)` construye la excepción para un motivo presente. `reason()` devuelve el valor. El tipo carece de anotaciones y dependencias de Spring.
 
