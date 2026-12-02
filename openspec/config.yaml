@@ -16,6 +16,7 @@ rules:
     - Referenciar documentos internos externos al cambio mediante rutas textuales relativas a la raíz del repositorio, sin enlaces cuya validez dependa de la profundidad del artefacto; conservar los enlaces relativos entre artefactos del mismo cambio cuando sigan siendo válidos al archivarlo.
     - Describir problema, alcance, exclusiones, capacidades afectadas y resultado esperado, con referencias a los requisitos, reglas y ADR pertinentes.
     - Identificar impactos, dependencias, riesgos y decisiones pendientes; señalar conflictos con las fuentes para resolución antes de implementar.
+    - Evaluar el impacto en el manual técnico durante la planificación, identificar las secciones afectadas o justificar la ausencia de impacto según docs/engineering/technical-manual-standard.md.
     - Respetar la aprobación humana y las condiciones de inicio establecidas en ADR-008; distinguir la línea base aprobada de la autorización separada para implementar.
   specs:
     - Referenciar documentos internos externos al cambio mediante rutas textuales relativas a la raíz del repositorio, sin enlaces cuya validez dependa de la profundidad del artefacto; conservar los enlaces relativos entre artefactos del mismo cambio cuando sigan siendo válidos al archivarlo.
@@ -31,4 +32,5 @@ rules:
     - Referenciar documentos internos externos al cambio mediante rutas textuales relativas a la raíz del repositorio, sin enlaces cuya validez dependa de la profundidad del artefacto; conservar los enlaces relativos entre artefactos del mismo cambio cuando sigan siendo válidos al archivarlo.
     - Organizar tareas verificables y ordenadas por dependencia, vinculadas a los requisitos, escenarios y decisiones aplicables.
     - Incluir pruebas y verificaciones proporcionales, trazabilidad, seguridad, integridad y revisión de documentación según el alcance y docs/engineering/.
+    - Incluir en tasks.md las actualizaciones aplicables del manual técnico y su verificación contra la implementación antes del cierre, según docs/engineering/technical-manual-standard.md.
     - No iniciar implementación hasta contar con las aprobaciones y autorizaciones exigidas por ADR-008; detenerse ante conflictos no resueltos.

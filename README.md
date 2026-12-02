@@ -1,6 +1,6 @@
 # DemandFlow — Diseño y levantamiento integrado
 
-**Estado:** Línea base funcional y arquitectónica v1.0 aprobada, identificada mediante el tag `v1.0.0-docs`. `setup-database` está archivado en `openspec/changes/archive/2026-11-25-setup-database/`, con sus 26 tareas completadas y la capacidad `local-persistence` sincronizada; los cambios de archivado quedan pendientes de revisión humana. D2 utiliza `postgres:17.12-trixie` con riesgo residual aceptado exclusivamente para el MVP local sin exposición a Internet; consultar [las evidencias](openspec/changes/archive/2026-11-25-setup-database/evidence.md) y [la revisión de imagen](openspec/changes/archive/2026-11-25-setup-database/image-security-review.md). El entorno permanente de desarrollo se crea manualmente según la guía.
+**Estado:** Línea base funcional y arquitectónica v1.0 aprobada, identificada mediante el tag `v1.0.0-docs`. El arranque local, la persistencia y el catálogo de períodos y tarifas con escritura de auditoría están integrados. [`setup-database`](openspec/changes/archive/2026-11-25-setup-database/) conserva sus 26 tareas completadas y la historia de la consolidación de `local-persistence`. [`manage-tariffs`](openspec/changes/archive/2026-12-01-manage-tariffs/) conserva las tareas y evidencias del catálogo. D2 utiliza `postgres:17.12-trixie` con riesgo residual aceptado exclusivamente para el MVP local sin exposición a Internet. Consulta [las evidencias de persistencia](openspec/changes/archive/2026-11-25-setup-database/evidence.md) y [la revisión de imagen](openspec/changes/archive/2026-11-25-setup-database/image-security-review.md). El entorno permanente de desarrollo se crea manualmente según la guía.
 
 OpenSpec se inicializó y configuró con OpenSpec CLI 1.15.0 para Antigravity, Codex, Claude Code y GitHub Copilot. La inicialización no autoriza la implementación.
 
@@ -15,6 +15,8 @@ OpenSpec se inicializó y configuró con OpenSpec CLI 1.15.0 para Antigravity, C
 7. [ADR-001 a ADR-008](docs/architecture-decisions/)
 8. [Diagramas editables y PNG](docs/architecture/diagrams/)
 9. [Estándares y pruebas](docs/engineering/)
+10. [Manual Técnico Evolutivo](docs/engineering/technical-manual/README.md)
+11. [Guía de uso del catálogo](docs/user-guide/manage-tariffs.md)
 
 ## Fuente de verdad y preservación
 
@@ -24,7 +26,7 @@ Existe **un solo** `docs/architecture/data-model.md`; no hay archivo paralelo de
 
 ## Estado y siguientes pasos
 
-La construcción y el arranque predeterminados funcionan sin base de datos, credenciales ni Docker, incluso si existen parámetros externos de conexión. La infraestructura de persistencia pertenece a `setup-database`; las funcionalidades de negocio quedan para cambios posteriores.
+La construcción y el arranque predeterminados funcionan sin base de datos, credenciales ni Docker, incluso si existen parámetros externos de conexión. El perfil Spring `persistence` habilita el catálogo en `/tariffs/periods` y `/tariffs/rates`. El alcance de negocio integrado corresponde a HU-001 y HU-002. HU-003 a HU-008, incluida la pantalla de consulta de auditoría, quedan pendientes.
 
 ## Construcción y arranque local
 

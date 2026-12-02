@@ -4,6 +4,8 @@ Esta guía aplica al cambio `setup-database`; no incorpora funcionalidades de ne
 
 ## Estado y responsabilidad del operador
 
+La implementación vigente del catálogo usa V1–V3. Consulta el [control del esquema y arranque del catálogo](#verificación-integrada-y-ejecución-posterior-del-catálogo-grupo-10-2026-11-30) y el [Manual Técnico Evolutivo](technical-manual/README.md) para seguir el código. Los registros por grupo y la comprobación de V1 documentan hitos del incremento.
+
 El 2026-11-24 el usuario aprobó D2 para `postgres:17.12-trixie` y aceptó expresamente sus riesgos residuales solo para el MVP en equipo local de confianza, sin exposición a Internet. El digest evaluado es `postgres@sha256:87c8b42f423b45d5247e6aa8fdb2e7762fec164c68a50fe3eb07e7bfcaf4dbcf`. La aprobación no declara la imagen libre de vulnerabilidades ni permite cambiarla automáticamente. Véanse el [informe de seguridad](../../openspec/changes/archive/2026-11-25-setup-database/image-security-review.md) y las [evidencias](../../openspec/changes/archive/2026-11-25-setup-database/evidence.md) para el progreso verificable.
 
 El usuario administra la creación, puesta en marcha y detención del proyecto permanente `demandflow-local`, su carpeta de datos y sus credenciales. Los comandos siguientes son instrucciones para ejecución manual; prepararlos no acredita haberlos ejecutado. El agente no crea ese entorno ni genera sus secretos. Compose identifica un proyecto y un servicio, no un contenedor con nombre fijo: no añadir `container_name` ni añadir un volumen administrado de datos.
@@ -83,11 +85,13 @@ java -jar target/demandflow-0.0.1-SNAPSHOT.jar --spring.profiles.active=persiste
 
 En el IDE, establecer esas dos variables en la configuración de ejecución y añadir `--spring.profiles.active=persistence` a los argumentos. Java no carga `.env`; la ruta es la del anfitrión y el configtree `spring/` es obligatorio. No pasar contraseñas por argumentos ni por URL. La mera presencia de secretos o de una URL no activa el perfil. Para volver al modo sin BD, detener Java y ejecutar el mismo JAR sin el argumento del perfil; esto conserva el estado de PostgreSQL.
 
-Flyway conecta como `demandflow_migrator`, aplica V1 y mantiene `infra.flyway_schema_history`. JPA/Hikari conecta como `demandflow_app`, sin DDL ni acceso al historial. Java nunca importa la contraseña administrativa. V1 crea el namespace vacío `demandflow`, con propietario migrador, sin permisos PUBLIC y con USAGE runtime. No hay tablas, entidades ni repositorios de negocio. Hibernate utiliza `validate` con metamodelo vacío: esto prueba inicialización, no correspondencia de entidades o reglas funcionales futuras. No hay `schema.sql`/`data.sql`, generación automática, baseline, clean ni repair automáticos.
+Flyway conecta como `demandflow_migrator`, aplica las versiones pendientes de V1–V3 y mantiene `infra.flyway_schema_history`. JPA/Hikari conecta como `demandflow_app`, sin DDL ni acceso al historial. Java nunca importa la contraseña administrativa. V1 crea el esquema `demandflow` y V2/V3 incorporan el catálogo y su auditoría. Hibernate usa `validate` para contrastar las cuatro entidades con el esquema. No hay `schema.sql`/`data.sql`, generación automática, baseline, clean ni repair automáticos. El [capítulo de persistencia](technical-manual/persistencia.md) describe el modelo y los privilegios.
 
 El segundo arranque valida y conserva V1; las correcciones de versiones ya aplicadas requieren una nueva migración. No editar V1 para reparar un entorno compartido. Tras un error, comprobar catálogo e historial antes de reintentar: una salida fallida no implica que ninguna versión anterior haya quedado confirmada. No existe rollback global de la cadena.
 
 ## Comprobación manual de la integración
+
+**Registro del alcance histórico de setup-database.** Esta comprobación describe el estado inicial con V1 aislada. Para el esquema actual usa las expectativas de V1–V3 en la [verificación integrada del catálogo](#verificación-integrada-y-ejecución-posterior-del-catálogo-grupo-10-2026-11-30).
 
 Realizar estos pasos después de resolver la revisión de seguridad y de que el operador haya iniciado PostgreSQL. Mantener Java en una terminal y las comprobaciones en otra, ambas en la raíz del repositorio. Repetir en la segunda terminal las dos variables no secretas de puerto/ruta; una nueva terminal o el IDE no heredan los cambios de la primera.
 
@@ -251,13 +255,15 @@ Cada versión confirma su propia transacción: un fallo de V3 puede dejar V2 con
 
 ### Diagnóstico y recuperación de migraciones
 
-Ante errores, revisar localmente perfil, archivos externos, puerto y disponibilidad JDBC; después, con una cuenta autorizada, historial de `infra`, versiones/checksums y objetos/ACL efectivos. Una violación de exclusión 23P01 o unicidad 23505 corresponde a sus restricciones, una FK 23503 a integridad referencial y 42501 a permisos; su tratamiento web seguro se implementará en su grupo. No activar logging SQL o publicar mensajes crudos para resolverlos.
+Ante errores, revisar localmente perfil, archivos externos, puerto y disponibilidad JDBC. Después, con una cuenta autorizada, revisar el historial de `infra`, versiones/checksums y objetos/ACL efectivos. Una violación de exclusión 23P01 o unicidad 23505 corresponde a sus restricciones, una FK 23503 a integridad referencial y 42501 a permisos. El catálogo ya traduce los conflictos reconocidos y devuelve errores seguros, como se explica en [presentación web](technical-manual/presentacion-web.md#cómo-termina-un-post). No activar logging SQL o publicar mensajes crudos para resolverlos.
 
 No editar V1 ni migraciones ya aplicadas, borrar versiones del historial, activar repair/baseline/out-of-order o saltar versiones fallidas. Corregir archivos aún no aplicados solo dentro de la revisión autorizada; para versiones aplicadas preparar una nueva migración correctiva aprobada. Los fixtures V4 de `src/test/resources/migrations/` son exclusivamente de pruebas y no se copian a producción.
 
 Preferir recuperación hacia adelante, conservando tablas y auditoría. Volver al artefacto anterior no revierte el esquema ni garantiza compatibilidad: ensayarlo en una copia aislada antes de considerarlo una recuperación válida. Si se requiere restaurar, hacerlo mediante operador autorizado y respaldo verificado en un destino independiente con roles, propietarios, ACL e historial conservados. No hay migración down destructiva ni limpieza/recreación automática del entorno permanente.
 
 ### Registro del catálogo bajo el perfil persistence (grupo 3)
+
+**Registro histórico del grupo 3.** El estado integrado posterior incluye los servicios, el escritor y los controladores. Consulta [arranque y configuración](technical-manual/arranque-y-configuracion.md) para el comportamiento vigente.
 
 `src/main/java/io/github/alejorom/demandflow/config/CatalogPersistenceConfiguration.java` concentra el escaneo de componentes, entidades y repositorios de `tariffs` y `audit`, condicionado a `persistence`. El escaneo general excluye esos módulos y conserva los filtros propios de Boot; los futuros servicios, escritor y controladores se registrarán por esta misma entrada. No se implementan esos componentes en el grupo 3. Sin perfil no se registran la configuración ni repositorios o componentes persistentes, incluso si existen URLs JDBC; no hay almacenamiento alternativo en memoria.
 
