@@ -8,6 +8,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static io.github.alejorom.demandflow.PostgresTestSupport.*;
 import static io.github.alejorom.demandflow.CatalogSchemaIT.catalogMigrations;
+import static io.github.alejorom.demandflow.CatalogSchemaIT.execute;
+import static io.github.alejorom.demandflow.CatalogSchemaIT.period;
+import static io.github.alejorom.demandflow.DemandSchemaIT.demandMigrations;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -35,21 +38,21 @@ class MigrationEvolutionIT {
 
     private static void productionVersions(java.sql.Connection connection) throws Exception {
         assertThat(scalar(connection, "select string_agg(version,',' order by installed_rank) "
-                + "from infra.flyway_schema_history where success")).isEqualTo("1,2,3");
+                + "from infra.flyway_schema_history where success")).isEqualTo("1,2,3,4");
         assertThat(scalar(connection, "select count(*) from pg_tables where schemaname='demandflow'"))
-                .isEqualTo("4");
+                .isEqualTo("6");
         assertThat(scalar(connection, "select count(*) from demandflow.requirement_type")).isEqualTo("2");
     }
 
     @Test
-    void emptyDatabaseMigratesExactlyV1V2V3AndSecondRunDoesNothing() throws Exception {
+    void emptyDatabaseMigratesExactlyV1ThroughV4AndSecondRunDoesNothing() throws Exception {
         var secrets = new Secrets(temporary);
-        Path migrations = catalogMigrations(temporary.resolve("migrations"), 3);
+        Path migrations = demandMigrations(temporary.resolve("migrations"));
         try (var postgres = postgres(secrets)) {
             postgres.start();
             int port = postgres.getMappedPort(5432);
             var flyway = technicalFlyway(port, secrets, migrations);
-            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(3);
+            assertThat(flyway.migrate().migrationsExecuted).isEqualTo(4);
             try (var admin = connect(port, "postgres", secrets.admin)) {
                 productionVersions(admin);
                 String original = history(admin);
@@ -58,6 +61,48 @@ class MigrationEvolutionIT {
                 assertThat(scalar(admin, "select count(*) from demandflow.tariff_period")).isEqualTo("0");
                 assertThat(scalar(admin, "select count(*) from demandflow.hourly_rate")).isEqualTo("0");
                 assertThat(scalar(admin, "select count(*) from demandflow.catalog_audit_event")).isEqualTo("0");
+                assertThat(scalar(admin, "select count(*) from demandflow.demand")).isEqualTo("0");
+                assertThat(scalar(admin, "select count(*) from demandflow.demand_audit_event")).isEqualTo("0");
+            }
+            secrets.assertNotLeaked(postgres.getLogs());
+        }
+    }
+
+    @Test
+    void v3WithExistingCatalogAndAuditEvolvesToV4AndSecondRunIsInert() throws Exception {
+        var secrets = new Secrets(temporary);
+        Path migrations = catalogMigrations(temporary.resolve("migrations"), 3);
+        try (var postgres = postgres(secrets)) {
+            postgres.start();
+            int port = postgres.getMappedPort(5432);
+            assertThat(technicalFlyway(port, secrets, migrations).migrate().migrationsExecuted).isEqualTo(3);
+            try (var admin = connect(port, "postgres", secrets.admin)) {
+                long periodId = period(admin, "2027-01-01", "2027-12-31", true);
+                execute(admin, "insert into demandflow.hourly_rate (period_id,type_id,amount_cop,active,version) "
+                        + "values (" + periodId + ",1,125000.50,true,0)");
+                execute(admin, "insert into demandflow.catalog_audit_event "
+                        + "(mutation_id,entity_type,period_id,rate_id,operation,field,before_value,after_value,"
+                        + "occurred_at,actor_origin) values ('00000000-0000-0000-0000-000000000001',"
+                        + "'TARIFF_PERIOD'," + periodId + ",null,'CREATE','active',null,'true',"
+                        + "'2027-01-01T00:00:00Z','LOCAL_USER')");
+                String v3History = history(admin);
+
+                Files.copy(Path.of("src/main/resources/db/migration/V4__create_demands_and_audit.sql"),
+                        migrations.resolve("V4__create_demands_and_audit.sql"));
+                var flyway = technicalFlyway(port, secrets, migrations);
+                assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+                productionVersions(admin);
+                String v4History = history(admin);
+                assertThat(v4History).startsWith(v3History + ",4:");
+                assertThat(scalar(admin, "select count(*) from demandflow.tariff_period")).isEqualTo("1");
+                assertThat(scalar(admin, "select amount_cop from demandflow.hourly_rate where period_id=" + periodId))
+                        .isEqualTo("125000.50");
+                assertThat(scalar(admin, "select count(*) from demandflow.catalog_audit_event")).isEqualTo("1");
+                assertThat(scalar(admin, "select count(*) from demandflow.demand")).isEqualTo("0");
+                assertThat(scalar(admin, "select count(*) from demandflow.demand_audit_event")).isEqualTo("0");
+
+                assertThat(flyway.migrate().migrationsExecuted).isZero();
+                assertThat(history(admin)).isEqualTo(v4History);
             }
             secrets.assertNotLeaked(postgres.getLogs());
         }
@@ -75,7 +120,10 @@ class MigrationEvolutionIT {
                 String original = history(admin);
                 pendingCatalog(migrations);
                 assertThat(technicalFlyway(port, secrets, migrations).migrate().migrationsExecuted).isEqualTo(2);
-                productionVersions(admin);
+                assertThat(scalar(admin, "select string_agg(version,',' order by installed_rank) "
+                        + "from infra.flyway_schema_history where success")).isEqualTo("1,2,3");
+                assertThat(scalar(admin, "select count(*) from pg_tables where schemaname='demandflow'"))
+                        .isEqualTo("4");
                 assertThat(history(admin)).startsWith(original + ",2:");
                 String catalogHistory = history(admin);
                 Files.copy(Path.of("src/test/resources/migrations/valid/V4__comment_namespace.sql"),
@@ -144,6 +192,35 @@ class MigrationEvolutionIT {
                 assertThat(scalar(admin, "select has_any_column_privilege('demandflow_app',"
                         + "'demandflow.tariff_period','INSERT')")).isEqualTo("f");
                 assertThat(scalar(admin, "select count(*) from demandflow.requirement_type")).isEqualTo("2");
+            }
+            secrets.assertNotLeaked(postgres.getLogs());
+        }
+    }
+
+    @Test
+    void failedProductiveV4RollsBackItsDdlAndGrantsAndKeepsCommittedV3AndPreventsStartup() throws Exception {
+        var secrets = new Secrets(temporary);
+        Path migrations = catalogMigrations(temporary.resolve("migrations"), 3);
+        try (var postgres = postgres(secrets)) {
+            postgres.start();
+            int port = postgres.getMappedPort(5432);
+            assertThat(technicalFlyway(port, secrets, migrations).migrate().migrationsExecuted).isEqualTo(3);
+            try (var admin = connect(port, "postgres", secrets.admin)) {
+                String v3History = history(admin);
+                Files.copy(Path.of("src/main/resources/db/migration/V4__create_demands_and_audit.sql"),
+                        migrations.resolve("V4__create_demands_and_audit.sql"));
+                Files.writeString(migrations.resolve("V4__create_demands_and_audit.sql"),
+                        "\nSELECT demandflow_missing_technical_function();\n", java.nio.file.StandardOpenOption.APPEND);
+                assertThrows(Exception.class, () -> application(port, secrets, location(migrations)));
+                assertThat(history(admin)).isEqualTo(v3History);
+                assertThat(scalar(admin, "select count(*) from infra.flyway_schema_history "
+                        + "where version='4' and success")).isEqualTo("0");
+                assertThat(scalar(admin, "select count(*) from pg_tables where schemaname='demandflow'"))
+                        .isEqualTo("4");
+                assertThat(scalar(admin, "select to_regclass('demandflow.demand') is null")).isEqualTo("t");
+                assertThat(scalar(admin, "select to_regclass('demandflow.demand_audit_event') is null")).isEqualTo("t");
+                assertThat(scalar(admin, "select count(*) from pg_constraint where conname='uq_hourly_rate_id_period_type'"))
+                        .isEqualTo("0");
             }
             secrets.assertNotLeaked(postgres.getLogs());
         }

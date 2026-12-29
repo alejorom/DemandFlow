@@ -33,8 +33,11 @@ class DefaultStartupTests {
             assertThat(context.containsBean("entityManagerFactory")).isFalse();
             assertThat(context.containsBean("catalogPersistenceConfiguration")).isFalse();
             assertThat(context.containsBean("catalogProfileProbe")).isFalse();
+            assertThat(context.containsBean("demandProfileProbe")).isFalse();
             assertThat(context.containsBean("catalogAuditWriter")).isFalse();
             assertThat(context.containsBean("catalogAuditInsert")).isFalse();
+            assertThat(context.containsBean("demandAuditInsert")).isFalse();
+            assertThat(context.containsBean("demandRepository")).isFalse();
             assertThat(context.containsBean("catalogAuditClock")).isFalse();
             assertThat(context.getBeansOfType(Repository.class)).isEmpty();
             assertThat(context.getEnvironment().getProperty("server.address")).isEqualTo("127.0.0.1");

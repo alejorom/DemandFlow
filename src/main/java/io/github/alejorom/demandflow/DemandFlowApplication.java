@@ -12,9 +12,9 @@ import org.springframework.context.annotation.FilterType;
 @ComponentScan(excludeFilters = {
         @ComponentScan.Filter(type = FilterType.CUSTOM, classes = TypeExcludeFilter.class),
         @ComponentScan.Filter(type = FilterType.CUSTOM, classes = AutoConfigurationExcludeFilter.class),
-        // Persistent modules are scanned only by the profile-scoped catalog configuration.
+        // Persistent modules are scanned only by the profile-scoped persistence configuration.
         @ComponentScan.Filter(type = FilterType.REGEX,
-                pattern = "io\\.github\\.alejorom\\.demandflow\\.(tariffs|audit)\\..*")
+                pattern = "io\\.github\\.alejorom\\.demandflow\\.(tariffs|audit|demands)\\..*")
 })
 public class DemandFlowApplication {
     public static void main(String[] args) {

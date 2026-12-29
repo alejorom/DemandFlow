@@ -7,6 +7,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.github.alejorom.demandflow.audit.persistence.CatalogAuditEvent;
+import io.github.alejorom.demandflow.audit.persistence.DemandAuditEvent;
+import io.github.alejorom.demandflow.demands.domain.Demand;
 import io.github.alejorom.demandflow.tariffs.domain.HourlyRate;
 import io.github.alejorom.demandflow.tariffs.domain.RequirementType;
 import io.github.alejorom.demandflow.tariffs.domain.TariffPeriod;
@@ -49,7 +51,7 @@ class CatalogPersistenceIT {
                 var factory = context.getBean(EntityManagerFactory.class);
                 assertThat(factory.getMetamodel().getEntities().stream().map(entity -> entity.getJavaType())
                         .collect(Collectors.toSet())).isEqualTo(Set.of(TariffPeriod.class, RequirementType.class, HourlyRate.class,
-                                CatalogAuditEvent.class));
+                                CatalogAuditEvent.class, Demand.class, DemandAuditEvent.class));
                 for (String field : new String[] {"period", "type"}) {
                     var association = HourlyRate.class.getDeclaredField(field);
                     var mapping = association.getAnnotation(ManyToOne.class);
@@ -119,7 +121,7 @@ class CatalogPersistenceIT {
                 });
                 try (var migrator = connect(port, "demandflow_migrator", secrets.migrator)) {
                     assertThat(scalar(migrator, "select string_agg(version,',' order by installed_rank) "
-                            + "from infra.flyway_schema_history where success")).isEqualTo("1,2,3");
+                            + "from infra.flyway_schema_history where success")).isEqualTo("1,2,3,4");
                     assertThat(scalar(migrator, "select count(*) from demandflow.catalog_audit_event")).isEqualTo("0");
                 }
             }
